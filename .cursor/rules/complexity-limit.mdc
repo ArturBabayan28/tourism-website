@@ -1,0 +1,26 @@
+---
+description: Keep cyclomatic and cognitive complexity at 10 or below. Refactor a function that goes over, and move a different job into another file.
+alwaysApply: true
+---
+
+# Complexity
+
+Cyclomatic complexity and cognitive complexity each stay at 10 or below. A function at 11 or higher is refactored before the change is finished.
+
+Count cyclomatic complexity as the number of independent paths: each branch, loop, `case`, `catch`, `&&`, and `||` adds one. Count cognitive complexity by the same branches, and add more for nesting. A nested branch costs more than a flat one.
+
+Lower it by extracting a function. The extracted function stays in the same file when it serves the same job. It moves to another file when it serves a different job.
+
+```ts
+function describeVisit(place: Place, day: Weekday, hour: Hour): string {
+  if (!isOpenOn(place, day)) {
+    return "Closed that day";
+  }
+  if (hour < place.opensAt) {
+    return "Opens later";
+  }
+  return "Open";
+}
+```
+
+`isOpenOn` is its own function. The caller does not repeat that branch, and opening hours stay in the opening-hours file. Building the sentence is a different job, so it does not move into that file.

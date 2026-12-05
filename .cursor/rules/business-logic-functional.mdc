@@ -1,0 +1,45 @@
+---
+description: Functional style for business logic. Pure functions. One job per function. One job per file, which may contain several functions that share that job.
+alwaysApply: true
+---
+# Business logic
+
+This applies to business logic only. Route handlers, Vue components, configuration, and other framework wiring stay as the framework requires.
+
+Write business logic in a functional style. Leave that style only when the language or the host makes a pure function impossible. Keep that impure step at the edge, and leave the decision itself in a pure function.
+
+## Pure functions
+
+The same arguments always return the same result. A business function does not read or write a database, the clock, random values, or other hidden state.
+
+```ts
+function isOpenOn(place: Place, day: Weekday): boolean {
+  return place.openDays.includes(day);
+}
+```
+
+```ts
+function isOpenToday(place: Place): boolean {
+  return place.openDays.includes(new Date().getDay());
+}
+```
+
+The second function is not business logic. Pass the day in from the caller.
+
+## One job
+
+A function does one job. A second job is a second function.
+
+A file does one job. It may contain several functions when every one of them serves that same job. A function that serves a different job belongs in another file.
+
+```ts
+function isOpenOn(place: Place, day: Weekday): boolean {
+  return place.openDays.includes(day);
+}
+
+function opensAt(place: Place, day: Weekday): Time | null {
+  return isOpenOn(place, day) ? place.opensAt : null;
+}
+```
+
+Both functions belong in one file because the job is opening hours. Formatting the place name is a different job, so that function does not go in this file.

@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+html,
+body,
+#__nuxt {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.maplibregl-map {
+  background: #fff;
+  font-family: inherit;
+}
+
+.maplibregl-canvas-container.maplibregl-interactive {
+  cursor: default;
+}
+
+.maplibregl-ctrl-group button {
+  width: 40px;
+  height: 40px;
+}

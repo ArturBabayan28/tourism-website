@@ -1,0 +1,27 @@
+---
+description: Write a Jest unit test for every new pure function. Tests live in unittests and use Arrange, Act, Assert.
+alwaysApply: true
+---
+
+# Tests for pure functions
+
+Every new pure function gets a Jest unit test in the same change. All tests live in the root `unittests` folder. The test file repeats the source path and keeps the source file name, with `.test.ts` on the end. A source file has one test file, and that test file covers the pure functions in it.
+
+`apps/api/src/opening-hours.ts` is tested by `unittests/apps/api/src/opening-hours.test.ts`.
+
+Each test uses Arrange, Act, Assert, in that order. Arrange builds the arguments. Act calls the function once. Assert checks the returned value.
+
+```ts
+describe("isOpenOn", () => {
+  it("returns true when the place lists that day", () => {
+    const place = { openDays: ["monday"] as const };
+    const day = "monday";
+
+    const open = isOpenOn(place, day);
+
+    expect(open).toBe(true);
+  });
+});
+```
+
+Add a second `it` when the function has a second behavior. Do not put a second action in Act.
