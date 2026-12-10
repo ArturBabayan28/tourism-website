@@ -35,12 +35,12 @@ describe("boundsOfGeometry", () => {
 });
 
 describe("zoomLimits", () => {
-  it("stops zoom-out at the country and zoom-in at the median region", () => {
+  it("stops zoom-in halfway from the country toward the median region", () => {
     const regionZooms = [6, 7, 8];
 
     const limits = zoomLimits(5, regionZooms);
 
-    expect(limits).toEqual({ minZoom: 5, maxZoom: 7 });
+    expect(limits).toEqual({ minZoom: 5, maxZoom: 6 });
   });
 });
 

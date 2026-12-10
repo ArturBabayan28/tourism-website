@@ -529,7 +529,7 @@ function mapStyle(
     <div ref="mapElement" class="h-full w-full"></div>
     <p
       v-if="label"
-      class="pointer-events-none absolute inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] text-center text-sm font-medium text-sky-900"
+      class="pointer-events-none absolute inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] px-16 text-center text-sm font-medium break-words text-sky-900"
     >
       {{ label }}
     </p>

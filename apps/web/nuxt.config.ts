@@ -15,6 +15,10 @@ export default defineNuxtConfig({
       title: "Places in Armenia",
       meta: [
         {
+          name: "viewport",
+          content: "width=device-width, initial-scale=1, viewport-fit=cover",
+        },
+        {
           name: "description",
           content: "A catalog of places to visit in Armenia.",
         },

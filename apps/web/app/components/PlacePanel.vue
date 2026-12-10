@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { ref, watch } from "vue";
 import type { PlaceDetail, PlaceSummary } from "@tourism/places";
 import { kindLabel } from "~/map/kind-label";
 
-defineProps<{
+const props = defineProps<{
   places: PlaceSummary[];
   selectedId: string | null;
   detail: PlaceDetail | null;
@@ -17,17 +18,27 @@ defineEmits<{
   close: [];
   retry: [];
 }>();
+
+const panel = ref<HTMLElement | null>(null);
+
+watch(
+  () => props.selectedId,
+  () => {
+    panel.value?.scrollTo({ top: 0 });
+  },
+);
 </script>
 
 <template>
   <aside
-    class="z-10 flex h-[42vh] w-full shrink-0 flex-col overflow-y-auto border-t border-sky-200 bg-white p-3 text-sky-950 sm:absolute sm:top-3 sm:right-3 sm:h-auto sm:max-h-[min(40rem,calc(100%-6rem))] sm:w-80 sm:rounded-md sm:border"
+    ref="panel"
+    class="z-10 flex h-[42dvh] w-full shrink-0 flex-col overflow-y-auto overscroll-y-contain border-t border-sky-200 bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sky-950 max-sm:landscape:h-[34dvh] sm:absolute sm:top-3 sm:right-3 sm:h-auto sm:max-h-[min(40rem,calc(100%-6rem))] sm:w-80 sm:rounded-md sm:border sm:pb-3"
   >
     <h2 class="text-sm font-medium">Places</h2>
     <p v-if="loading" class="mt-2 text-sm" role="status">Loading places…</p>
     <p v-else-if="error" class="mt-2 text-sm" role="status">
       {{ error }}
-      <button type="button" class="mt-2 block underline" @click="$emit('retry')">Try again</button>
+      <button type="button" class="mt-2 block min-h-11 underline" @click="$emit('retry')">Try again</button>
     </p>
     <p v-else-if="places.length === 0" class="mt-2 text-sm">No places in this view.</p>
     <p v-else class="mt-2 text-xs text-sky-800">
@@ -35,7 +46,9 @@ defineEmits<{
     </p>
 
     <article v-if="selectedId" class="mt-3 border-t border-sky-100 pt-3">
-      <button type="button" class="text-xs underline" @click="$emit('close')">Close</button>
+      <button type="button" class="min-h-11 text-base underline sm:min-h-0 sm:text-xs" @click="$emit('close')">
+        Close
+      </button>
       <p v-if="detailLoading" class="mt-2 text-sm" role="status">Loading place…</p>
       <p v-else-if="detailError" class="mt-2 text-sm" role="status">{{ detailError }}</p>
       <template v-else-if="detail">
@@ -45,8 +58,8 @@ defineEmits<{
           :alt="detail.name"
           class="mt-2 max-h-40 w-full object-cover"
         />
-        <h3 class="mt-2 text-sm font-medium">{{ detail.name }}</h3>
-        <p class="mt-1 text-sm whitespace-pre-wrap">
+        <h3 class="mt-2 text-base font-medium break-words sm:text-sm">{{ detail.name }}</h3>
+        <p class="mt-1 text-base whitespace-pre-wrap break-words sm:text-sm">
           {{ detail.description ?? "No description is available for this place." }}
         </p>
         <a
@@ -65,12 +78,12 @@ defineEmits<{
       <li v-for="place in places" :key="place.id">
         <button
           type="button"
-          class="w-full px-2 py-1.5 text-left"
+          class="min-h-11 w-full px-2 py-2 text-left active:bg-sky-50 sm:min-h-0 sm:py-1.5"
           :class="place.id === selectedId ? 'bg-sky-100' : 'bg-white'"
           :aria-current="place.id === selectedId ? 'true' : undefined"
           @click="$emit('select', place.id)"
         >
-          <span class="block text-sm font-medium">{{ place.name }}</span>
+          <span class="block text-base font-medium break-words sm:text-sm">{{ place.name }}</span>
           <span v-if="kindLabel(place.kinds)" class="block text-xs text-sky-800">
             {{ kindLabel(place.kinds) }}
           </span>

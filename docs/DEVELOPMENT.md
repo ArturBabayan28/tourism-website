@@ -186,6 +186,14 @@ Places are still not written to PostgreSQL. The database library is still undeci
 
 OpenTripMap has no country filter. A rectangle around the map still covers a strip of neighboring countries. The website now intersects that rectangle with the bounds of the regional outline before it calls the API. When the view misses Armenia, it does not call. Points that come back inside the rectangle but outside the outline are dropped, using the same region shapes the map draws. A place in a hole of one region is kept when another region covers it. The third-party call is still a rectangle, because that is the shape OpenTripMap accepts, so the outline check is what removes the border strip.
 
+## 2026-12-10 — The phone layout keeps the map and a usable list
+
+On a narrow screen the place list stays under the map, at 42% of the screen height, and shorter in landscape so the country still has room. Rows and the close control are at least 44px tall. Choosing a place scrolls the list back to the description. The page uses the full screen including the safe area around a notch, and the zoom buttons sit clear of that inset. A wide screen keeps the list as a panel at the top right.
+
 ## 2026-12-10 — Pan only inside the zoomed-out view
 
 Dragging stays off while the map shows all of Armenia. After zooming in, dragging moves the view left, right, up, and down. The movement stops at the rectangle that was on screen at the fullest zoom-out, including the tilt of that frame. Rotation stays locked. Arrow keys stay off. A resize recalculates that rectangle from the new screen size.
+
+## 2026-12-10 — Closest zoom stays wider than one region
+
+Zoom-in used to stop when the view fit the median region. That frame was too close. The closest zoom is now halfway from the whole-country zoom toward that region zoom, so the tightest view still shows more than one region. Zoom-out is unchanged: it still stops at the whole country.

@@ -68,6 +68,8 @@ export function median(values: readonly number[]): number | null {
   return (lower + upper) / 2;
 }
 
+const CLOSEST_ZOOM_SHARE = 0.3;
+
 export function zoomLimits(
   countryZoom: number,
   regionZooms: readonly number[],
@@ -81,9 +83,12 @@ export function zoomLimits(
     return { minZoom: countryZoom, maxZoom: countryZoom };
   }
 
+  const minZoom = Math.min(countryZoom, regionZoom);
+  const fullZoom = Math.max(countryZoom, regionZoom);
+
   return {
-    minZoom: Math.min(countryZoom, regionZoom),
-    maxZoom: Math.max(countryZoom, regionZoom),
+    minZoom,
+    maxZoom: minZoom + (fullZoom - minZoom) * CLOSEST_ZOOM_SHARE,
   };
 }
 
