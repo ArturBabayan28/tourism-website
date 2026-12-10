@@ -190,13 +190,31 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
+      '@tourism/armenia-regions':
+        specifier: workspace:*
+        version: link:../../packages/armenia-regions
+      '@tourism/places':
+        specifier: workspace:*
+        version: link:../../packages/places
       hono:
         specifier: ^4.13.23
         version: 4.13.23
     devDependencies:
+      '@types/geojson':
+        specifier: ^7946.0.16
+        version: 7946.0.16
+      '@types/jest':
+        specifier: ^30.0.0
+        version: 30.0.0
       '@types/node':
         specifier: ^24.10.1
         version: 24.19.4
+      jest:
+        specifier: ^30.5.2
+        version: 30.5.2(@types/node@24.19.4)(supports-color@10.2.2)
+      ts-jest:
+        specifier: ^29.4.15
+        version: 29.4.15(@babel/core@7.29.13(supports-color@10.2.2))(@jest/transform@30.5.2(supports-color@10.2.2))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@24.19.4)(supports-color@10.2.2))(typescript@5.9.3)
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -240,6 +258,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))
+      '@tourism/armenia-regions':
+        specifier: workspace:*
+        version: link:../../packages/armenia-regions
       '@tourism/places':
         specifier: workspace:*
         version: link:../../packages/places
@@ -271,6 +292,8 @@ importers:
       ts-jest:
         specifier: ^29.4.15
         version: 29.4.15(@babel/core@7.29.13(supports-color@10.2.2))(@jest/transform@30.5.2(supports-color@10.2.2))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.13(supports-color@10.2.2))(supports-color@10.2.2))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@24.19.4)(supports-color@10.2.2))(typescript@5.9.3)
+
+  packages/armenia-regions: {}
 
   packages/places:
     devDependencies:

@@ -1,6 +1,12 @@
 import type { Geometry, Position } from "geojson";
 import type { PlaceSummary } from "@tourism/places";
-import type { MapBounds } from "./map-bounds";
+
+export type MapBounds = {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+};
 
 export function overlapWithCountry(view: MapBounds, country: MapBounds): MapBounds | null {
   const west = Math.max(view.west, country.west);
@@ -14,11 +20,57 @@ export function overlapWithCountry(view: MapBounds, country: MapBounds): MapBoun
   return { west, south, east, north };
 }
 
+export function boundsOfGeometries(geometries: readonly Geometry[]): MapBounds | null {
+  return boundsOfPositions(geometries.flatMap(positionsOf));
+}
+
 export function placesInside(
   places: readonly PlaceSummary[],
   geometries: readonly Geometry[],
 ): PlaceSummary[] {
   return places.filter((place) => insideAny(place.longitude, place.latitude, geometries));
+}
+
+function boundsOfPositions(positions: readonly Position[]): MapBounds | null {
+  const first = positions[0];
+  if (!first || first[0] === undefined || first[1] === undefined) {
+    return null;
+  }
+
+  let west = first[0];
+  let south = first[1];
+  let east = first[0];
+  let north = first[1];
+  for (const [lng, lat] of positions) {
+    if (lng === undefined || lat === undefined) {
+      continue;
+    }
+    west = Math.min(west, lng);
+    south = Math.min(south, lat);
+    east = Math.max(east, lng);
+    north = Math.max(north, lat);
+  }
+
+  return { west, south, east, north };
+}
+
+function positionsOf(geometry: Geometry): Position[] {
+  if (geometry.type === "GeometryCollection") {
+    return geometry.geometries.flatMap(positionsOf);
+  }
+
+  return flattenPositions(geometry.coordinates);
+}
+
+function flattenPositions(value: unknown): Position[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  if (typeof value[0] === "number") {
+    return [value as Position];
+  }
+
+  return value.flatMap(flattenPositions);
 }
 
 function insideAny(longitude: number, latitude: number, geometries: readonly Geometry[]): boolean {

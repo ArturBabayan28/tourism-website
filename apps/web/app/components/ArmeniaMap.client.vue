@@ -3,7 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
 import type { LngLatLike, Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import type { PlaceSummary } from "@tourism/places";
-import regions from "~/assets/armenia-regions.json";
+import regions from "@tourism/armenia-regions";
 import lakeSevan from "~/assets/lake-sevan.json";
 import type { MapBounds } from "~/map/map-bounds";
 import { placesFeatureCollection } from "~/map/place-points";

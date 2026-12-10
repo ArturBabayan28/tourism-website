@@ -5,14 +5,21 @@
   "scripts": {
     "dev": "tsx watch src/dev.ts",
     "start": "tsx src/dev.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@tourism/armenia-regions": "workspace:*",
+    "@tourism/places": "workspace:*",
     "hono": "^4.13.23"
   },
   "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.10.1",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3"
   }

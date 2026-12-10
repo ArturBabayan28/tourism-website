@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { cors } from "hono/cors";
 import { forwardIntegration } from "./integration-proxy";
+import { listPlacesInArmenia } from "./places-in-armenia";
 
 const app = new Hono();
 
@@ -24,7 +25,15 @@ app.get("/health", (c) => {
 });
 
 app.get("/places", async (c) => {
-  const result = await forwardIntegration(`/places${new URL(c.req.url).search}`);
+  const result = await listPlacesInArmenia(
+    {
+      lon_min: c.req.query("lon_min"),
+      lon_max: c.req.query("lon_max"),
+      lat_min: c.req.query("lat_min"),
+      lat_max: c.req.query("lat_max"),
+    },
+    forwardIntegration,
+  );
   return jsonResponse(c, result.status, result.body);
 });
 

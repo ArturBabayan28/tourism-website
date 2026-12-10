@@ -1,5 +1,9 @@
 import type { Polygon } from "geojson";
-import { overlapWithCountry, placesInside } from "../../../../../apps/web/app/map/inside-armenia";
+import {
+  boundsOfGeometries,
+  overlapWithCountry,
+  placesInside,
+} from "../../../../apps/api/src/inside-armenia";
 
 const square: Polygon = {
   type: "Polygon",
@@ -34,6 +38,19 @@ const squareWithHole: Polygon = {
   ],
 };
 
+const cover: Polygon = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [4, 4],
+      [6, 4],
+      [6, 6],
+      [4, 6],
+      [4, 4],
+    ],
+  ],
+};
+
 describe("overlapWithCountry", () => {
   it("keeps only the part of the view that overlaps the country", () => {
     const view = { west: 43, south: 38, east: 47, north: 42 };
@@ -51,6 +68,20 @@ describe("overlapWithCountry", () => {
     const overlap = overlapWithCountry(view, country);
 
     expect(overlap).toBeNull();
+  });
+});
+
+describe("boundsOfGeometries", () => {
+  it("returns the box around the geometries", () => {
+    const bounds = boundsOfGeometries([square]);
+
+    expect(bounds).toEqual({ west: 0, south: 0, east: 2, north: 2 });
+  });
+
+  it("returns null when there is no position", () => {
+    const bounds = boundsOfGeometries([]);
+
+    expect(bounds).toBeNull();
   });
 });
 
@@ -72,5 +103,13 @@ describe("placesInside", () => {
     const kept = placesInside(places, [squareWithHole]);
 
     expect(kept).toEqual([]);
+  });
+
+  it("keeps a place in a hole when another outline covers it", () => {
+    const places = [{ id: "hole", name: "Hole", kinds: [], longitude: 5, latitude: 5 }];
+
+    const kept = placesInside(places, [squareWithHole, cover]);
+
+    expect(kept).toEqual(places);
   });
 });

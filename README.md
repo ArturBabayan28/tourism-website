@@ -4,11 +4,17 @@ A catalog of places to visit in Armenia, for visitors who arrive and find too ma
 
 The site is not finished. Search, accounts, and the database are still ahead. What runs today is the website, the API, and an integration API that reads places from OpenTripMap for the map currently on screen.
 
+## Aim
+
+I am using this repository to put software engineering, quality assurance, DevOps, and product ownership to work in one place, and to take a project from the idea through to something that runs. A catalog that is actually useful to visitors in Armenia is part of that. Showing the work is the priority.
+
+OpenTripMap is called for the places on the current map, and the response is not saved. That is deliberate. The live call is the part I want this stage to demonstrate.
+
 The history of why the project is shaped this way is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). New decisions go there.
 
 ## How the pieces connect
 
-The browser talks only to the Nuxt website. The website talks to the Hono API. The API talks to the integration API, which is the only program that calls OpenTripMap. Only the main API will open a connection to PostgreSQL. That database is not connected yet, because the library that will define tables and migrations is still undecided. Places are not stored. Each map view asks OpenTripMap again.
+The browser talks only to the Nuxt website. The website talks to the Hono API. The API talks to the integration API, which is the only program that calls OpenTripMap. The API keeps the places that fall inside Armenia and returns that list to the website. Only the main API will open a connection to PostgreSQL. That database is not connected yet, because the library that will define tables and migrations is still undecided. OpenTripMap places are not stored. Each map view asks for them again, for the reason in [Aim](#aim).
 
 ```mermaid
 flowchart LR
@@ -67,9 +73,8 @@ The API entry Vercel should pick up is `apps/api/src/index.ts`, which default-ex
 ## What is still open
 
 - Product name
-- How places are stored. The live list comes from OpenTripMap and is not saved
+- How the project's own records are stored. OpenTripMap places stay a live call and are not saved
 - Which library talks to PostgreSQL, and where that database is hosted
 - How visitors sign in
 - Which map the list/map switch will use
 - Visual design
-- License

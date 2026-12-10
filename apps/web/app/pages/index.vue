@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
 import type { PlaceDetail, PlaceSummary } from "@tourism/places";
-import regions from "~/assets/armenia-regions.json";
-import { overlapWithCountry, placesInside } from "~/map/inside-armenia";
 import { boundsKey, type MapBounds } from "~/map/map-bounds";
 import { requestPlace, requestPlaces } from "~/map/place-requests";
-import { boundsOfGeometry, unionBounds } from "~/map/view-limits";
 
 const config = useRuntimeConfig();
 const places = ref<PlaceSummary[]>([]);
@@ -16,10 +12,6 @@ const loading = ref(true);
 const detailLoading = ref(false);
 const error = ref("");
 const detailError = ref("");
-
-const regionCollection = regions as FeatureCollection<Geometry, GeoJsonProperties>;
-const armeniaShapes = regionCollection.features.map((feature) => feature.geometry);
-const armeniaBounds = boundsOfRegions(armeniaShapes);
 
 let loadedKey = "";
 let listRequest = 0;
@@ -34,18 +26,10 @@ async function onBounds(bounds: MapBounds) {
 
   lastBounds = bounds;
   loadedKey = key;
-  const area = armeniaBounds ? overlapWithCountry(bounds, armeniaBounds) : null;
-  if (!area) {
-    loading.value = false;
-    places.value = [];
-    error.value = "";
-    return;
-  }
-
   const current = ++listRequest;
   loading.value = true;
   error.value = "";
-  const result = await requestPlaces(config.public.apiBase, area);
+  const result = await requestPlaces(config.public.apiBase, bounds);
   if (current !== listRequest) {
     return;
   }
@@ -58,21 +42,7 @@ async function onBounds(bounds: MapBounds) {
     return;
   }
 
-  places.value = placesInside(result.places, armeniaShapes);
-}
-
-function boundsOfRegions(shapes: readonly Geometry[]): MapBounds | null {
-  const boxes = shapes.flatMap((shape) => {
-    const bounds = boundsOfGeometry(shape);
-    return bounds ? [bounds] : [];
-  });
-  const united = unionBounds(boxes);
-  if (!united) {
-    return null;
-  }
-
-  const [[west, south], [east, north]] = united;
-  return { west, south, east, north };
+  places.value = result.places;
 }
 
 async function onSelect(id: string) {

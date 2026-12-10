@@ -1,0 +1,8 @@
+{
+  "name": "@tourism/armenia-regions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./armenia-regions.json"
+  }
+}

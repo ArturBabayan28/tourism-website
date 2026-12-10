@@ -9,6 +9,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@tourism/armenia-regions": "workspace:*",
     "@tourism/places": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "maplibre-gl": "^6.20.0",
