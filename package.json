@@ -6,9 +6,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @tourism/web --filter @tourism/api dev",
+    "dev": "pnpm --parallel --filter @tourism/web --filter @tourism/api --filter @tourism/integration-api dev",
     "dev:web": "pnpm --filter @tourism/web dev",
     "dev:api": "pnpm --filter @tourism/api dev",
-    "typecheck": "pnpm --filter @tourism/api typecheck"
+    "dev:integration": "pnpm --filter @tourism/integration-api dev",
+    "typecheck": "pnpm --filter @tourism/api --filter @tourism/integration-api --filter @tourism/places typecheck"
   }
 }

@@ -159,3 +159,33 @@ A tall phone was clipping Armenia into the lower part of the screen when the cam
 Lake Sevan is drawn in grey on top of Gegharkunik. The outline is the Natural Earth 1:10m lakes shape, which is public domain, saved at `apps/web/app/assets/lake-sevan.json`. Hovering or tapping it shows the name Lake Sevan.
 
 Dragging, arrow keys, and double-click no longer move the map left, right, up, or down. Zoom still stops at the whole country and at about one region, and the zoom stays centered on Armenia, including a pinch on a phone.
+
+## 2026-12-10 — OpenTripMap places for the current map view
+
+Places come from the OpenTripMap API. The docs are at https://dev.opentripmap.org/docs and the OpenAPI file is https://dev.opentripmap.org/openapi.en.json. There is no country filter. A place list is a bounding box or a circle. This version uses the box of whatever the map is showing, because zoom changes that rectangle and the map does not pan. The category is `interesting_places`, every popularity rating is included, the format is JSON, and one response is capped at 500 places. OpenTripMap's example pages with `offset`, but `offset` is not a parameter in the OpenAPI spec, so a wider view can omit places past that cap. The panel says so when the list length is 500. The box is the screen rectangle, so it can include places just outside Armenia.
+
+The list call returns an id, a name, categories, and a point. Description and image are a second call, `GET /0.1/en/places/xid/{xid}`, and that call runs only after a visitor selects a place. Language is `en`. The free plan used here is non-commercial, 5,000 requests per day, and 10 requests per second. Each view change and each selected place spends one request. Nothing is stored. OpenTripMap allows caching, and this version does not use that yet. The data is under the Open Database License. The map attribution and the place panel both credit OpenTripMap.
+
+### Who calls whom
+
+The website still talks only to the main API. A third program, `apps/integration-api`, is the only code that calls `https://api.opentripmap.com`. The main API forwards `GET /places` and `GET /places/:xid` to it. The key is the query parameter `apikey`. It is read from `OPENTRIPMAP_API_KEY` on the integration API. Local development loads `apps/integration-api/.env` for that process. The file is not committed. A missing key does not stop the process. The places request answers 500 with `OPENTRIPMAP_API_KEY is not set`, and the panel shows that text. The main API defaults `INTEGRATION_API_BASE` to `http://localhost:3002`.
+
+The shared fields live in `packages/places`: `id`, `name`, `kinds`, `longitude`, `latitude`, and, for one place, `description`, `imageUrl`, and `wikipediaUrl`. The integration API translates OpenTripMap JSON into those fields. A place with no name is left out. A Wikipedia or image address is kept only when it is `http` or `https`. The website checks the same shape before drawing. The main API does not open the body. It forwards the status and the JSON.
+
+`pnpm dev` starts all three programs. The integration API listens on port 3002. Its Vercel entry is `apps/integration-api/src/index.ts`. That entry does not read a `.env` file. The host has to provide `OPENTRIPMAP_API_KEY`.
+
+### What the page does
+
+The home page is still the tilted regional map. Points for the current view are drawn on it. A panel lists the names. On a wide screen the panel floats at the top right. On a narrow screen it sits under the map, so the country stays fully in view. Choosing a name or a point loads that place and shows the description, the image when there is one, and a Wikipedia link when the address is usable. Zoom and resize ask for the new rectangle. The same rounded rectangle does not ask twice. The pure parts of the box, the OpenTripMap translation, the map query, and the response check have Jest tests under `unittests`.
+
+### Left open
+
+Places are still not written to PostgreSQL. The database library is still undecided. Search, filters beyond this OpenTripMap request, accounts, and deployment are unchanged. A shared package now exists for the place fields. Further shared behavior can go there when a second runtime caller needs it.
+
+## 2026-12-10 — Places outside Armenia are not requested
+
+OpenTripMap has no country filter. A rectangle around the map still covers a strip of neighboring countries. The website now intersects that rectangle with the bounds of the regional outline before it calls the API. When the view misses Armenia, it does not call. Points that come back inside the rectangle but outside the outline are dropped, using the same region shapes the map draws. A place in a hole of one region is kept when another region covers it. The third-party call is still a rectangle, because that is the shape OpenTripMap accepts, so the outline check is what removes the border strip.
+
+## 2026-12-10 — Pan only inside the zoomed-out view
+
+Dragging stays off while the map shows all of Armenia. After zooming in, dragging moves the view left, right, up, and down. The movement stops at the rectangle that was on screen at the fullest zoom-out, including the tilt of that frame. Rotation stays locked. Arrow keys stay off. A resize recalculates that rectangle from the new screen size.

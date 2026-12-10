@@ -3,7 +3,9 @@ import {
   boundsOfGeometry,
   framePadding,
   viewPitch,
+  canPan,
   median,
+  offsetToStayInside,
   padBounds,
   zoomLimits,
 } from "../../../../../apps/web/app/map/view-limits";
@@ -53,6 +55,55 @@ describe("framePadding", () => {
     expect(desktop.bottom).toBe(56);
     expect(viewPitch(390)).toBe(42);
     expect(viewPitch(1280)).toBe(50);
+  });
+});
+
+describe("canPan", () => {
+  it("stays still when the zoom is the full country view", () => {
+    const zoom = 5;
+    const minZoom = 5;
+
+    const allowed = canPan(zoom, minZoom);
+
+    expect(allowed).toBe(false);
+  });
+
+  it("allows a move once the view is zoomed in past the country", () => {
+    const zoom = 5.2;
+    const minZoom = 5;
+
+    const allowed = canPan(zoom, minZoom);
+
+    expect(allowed).toBe(true);
+  });
+});
+
+describe("offsetToStayInside", () => {
+  const limit = { west: 43, south: 39, east: 47, north: 41 };
+
+  it("returns no move when the view is inside the limit", () => {
+    const view = { west: 44, south: 39.5, east: 46, north: 40.5 };
+
+    const offset = offsetToStayInside(view, limit);
+
+    expect(offset).toEqual({ lng: 0, lat: 0 });
+  });
+
+  it("shifts west when the view crosses the eastern edge", () => {
+    const view = { west: 45, south: 39.5, east: 47.4, north: 40.5 };
+
+    const offset = offsetToStayInside(view, limit);
+
+    expect(offset.lng).toBeCloseTo(-0.4);
+    expect(offset.lat).toBe(0);
+  });
+
+  it("centers a view that is wider than the limit", () => {
+    const view = { west: 40, south: 39.2, east: 46, north: 40.8 };
+
+    const offset = offsetToStayInside(view, limit);
+
+    expect(offset).toEqual({ lng: 2, lat: 0 });
   });
 });
 

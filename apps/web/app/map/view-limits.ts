@@ -95,8 +95,50 @@ export function framePadding(viewportWidth: number): FramePadding {
   return { top: 40, right: 40, bottom: 56, left: 40 };
 }
 
+const PAN_ZOOM_GAP = 0.01;
+
 export function viewPitch(viewportWidth: number): number {
   return viewportWidth < 640 ? 42 : 50;
+}
+
+export function canPan(zoom: number, minZoom: number): boolean {
+  if (!Number.isFinite(zoom) || !Number.isFinite(minZoom)) {
+    return false;
+  }
+
+  return zoom > minZoom + PAN_ZOOM_GAP;
+}
+
+export type LngLatBox = {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+};
+
+const EDGE = 1e-7;
+
+export function offsetToStayInside(view: LngLatBox, limit: LngLatBox): { lng: number; lat: number } {
+  return {
+    lng: axisOffset(view.west, view.east, limit.west, limit.east),
+    lat: axisOffset(view.south, view.north, limit.south, limit.north),
+  };
+}
+
+function axisOffset(viewMin: number, viewMax: number, limitMin: number, limitMax: number): number {
+  const pastStart = limitMin - viewMin;
+  const pastEnd = viewMax - limitMax;
+  if (viewMax - viewMin >= limitMax - limitMin) {
+    return (limitMin + limitMax) / 2 - (viewMin + viewMax) / 2;
+  }
+  if (pastStart > EDGE) {
+    return pastStart;
+  }
+  if (pastEnd > EDGE) {
+    return -pastEnd;
+  }
+
+  return 0;
 }
 
 function positionsOf(geometry: Geometry): Position[] {
