@@ -66,3 +66,7 @@ The closest zoom is 0.3 of the way from the whole-country zoom toward the median
 ## CI checks install, types, and tests
 
 `.github/workflows/ci.yml` runs on every push and every pull request. The job uses Node.js 22.22.3 and pnpm 12.23.0, then runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, and `pnpm test`. The root `test` script runs Jest for the website, the API, and the integration API. The run needs no OpenTripMap key, no database, and no Docker. It does not deploy. A failed install, typecheck, or test fails the job.
+
+## CI builds the three images
+
+The same workflow has an `images` job. It builds `apps/web/Dockerfile`, `apps/api/Dockerfile`, and `apps/integration-api/Dockerfile` from the repository root, the same commands as a local `docker build`. The three builds run separately, and one failure does not cancel the others. The images are not pushed anywhere. PostgreSQL is the public `postgres:16` image in Compose, so this job does not build it. The check job still installs, typechecks, and tests, and it still does not deploy.

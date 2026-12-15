@@ -30,3 +30,25 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: website
+            dockerfile: apps/web/Dockerfile
+            tag: tourism-web
+          - name: API
+            dockerfile: apps/api/Dockerfile
+            tag: tourism-api
+          - name: integration API
+            dockerfile: apps/integration-api/Dockerfile
+            tag: tourism-integration-api
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Build the ${{ matrix.name }} image
+        run: docker build -f ${{ matrix.dockerfile }} -t ${{ matrix.tag }} .
