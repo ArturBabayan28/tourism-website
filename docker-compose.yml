@@ -1,0 +1,52 @@
+name: tourism
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NUXT_PUBLIC_API_BASE: http://localhost:3001
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: "3001"
+      ALLOWED_ORIGIN: http://localhost:3000
+      INTEGRATION_API_BASE: http://integration-api:3002
+    depends_on:
+      - integration-api
+
+  integration-api:
+    build:
+      context: .
+      dockerfile: apps/integration-api/Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: "3002"
+    env_file:
+      - path: apps/integration-api/.env
+        required: false
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: tourism
+      POSTGRES_PASSWORD: tourism
+      POSTGRES_DB: tourism
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:

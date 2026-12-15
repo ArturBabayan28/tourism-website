@@ -11,16 +11,24 @@ export type FramePadding = {
 
 export function boundsOfPositions(positions: readonly Position[]): LngLatBounds | null {
   const first = positions[0];
-  if (!first) {
+  const originLng = first?.[0];
+  const originLat = first?.[1];
+  if (originLng == null || originLat == null) {
     return null;
   }
 
-  let west = first[0];
-  let south = first[1];
-  let east = first[0];
-  let north = first[1];
+  let west = originLng;
+  let south = originLat;
+  let east = originLng;
+  let north = originLat;
 
-  for (const [lng, lat] of positions) {
+  for (const position of positions) {
+    const lng = position[0];
+    const lat = position[1];
+    if (lng == null || lat == null) {
+      continue;
+    }
+
     west = Math.min(west, lng);
     south = Math.min(south, lat);
     east = Math.max(east, lng);

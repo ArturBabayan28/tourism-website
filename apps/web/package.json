@@ -6,12 +6,13 @@
     "dev": "nuxt dev --port 3000",
     "build": "nuxt build",
     "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
     "test": "jest"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@tourism/armenia-regions": "workspace:*",
     "@tourism/places": "workspace:*",
-    "@tailwindcss/vite": "^4.3.5",
     "maplibre-gl": "^6.20.0",
     "nuxt": "^4.7.0",
     "tailwindcss": "^4.3.5",
@@ -22,6 +23,8 @@
     "@types/geojson": "^7946.0.16",
     "@types/jest": "^30.0.0",
     "jest": "^30.5.2",
-    "ts-jest": "^29.4.15"
+    "ts-jest": "^29.4.15",
+    "typescript": "~5.9.3",
+    "vue-tsc": "^3.4.1"
   }
 }

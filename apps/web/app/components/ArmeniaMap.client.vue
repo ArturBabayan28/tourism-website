@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
-import type { LngLatLike, Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
+import type {
+  GeoJSONSource,
+  LngLatLike,
+  Map as MapLibreMap,
+  MapGeoJSONFeature,
+  MapMouseEvent,
+  StyleSpecification,
+} from "maplibre-gl";
 import type { PlaceSummary } from "@tourism/places";
 import regions from "@tourism/armenia-regions";
 import lakeSevan from "~/assets/lake-sevan.json";
@@ -315,7 +322,7 @@ function replacePlaces(mapInstance: MapLibreMap) {
     return;
   }
 
-  source.setData(placesFeatureCollection(props.places));
+  (source as GeoJSONSource).setData(placesFeatureCollection(props.places));
   paintedId = null;
   paintSelected(mapInstance, props.selectedId);
 }
@@ -428,7 +435,7 @@ function paintHover(mapInstance: MapLibreMap, id: string | null) {
 function mapStyle(
   data: FeatureCollection<Geometry, GeoJsonProperties>,
   lakeShape: Feature<Geometry, GeoJsonProperties>,
-) {
+): StyleSpecification {
   return {
     version: 8 as const,
     sources: {

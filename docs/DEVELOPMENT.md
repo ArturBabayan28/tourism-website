@@ -41,3 +41,28 @@ The repository started with only `# tourism-website` in `README.md`. This log re
 1. **The filter moved.** The check that kept places inside Armenia moved from the website to the main API. It is business logic, and the website draws the list it is given. The regional outlines now live in `packages/armenia-regions`. The map and the API both use that file, so the drawn country and the filter stay the same shapes.
 
 2. **What `GET /places` does.** The website sends the map rectangle. The API intersects it with the regional bounds. When the view misses Armenia, the API returns an empty list and does not call the integration API. Otherwise it asks the integration API for the overlapping rectangle, then drops points outside the outlines. A place in a hole of one region is kept when another region covers it. The integration call is still a rectangle, because that is the shape OpenTripMap accepts. `GET /places/:xid` is unchanged. The main API reads the place list so it can apply this filter. For every other result it still forwards the status and the body.
+
+## A Docker image for each program
+
+1. **One image per program.** `apps/web/Dockerfile`, `apps/api/Dockerfile`, and `apps/integration-api/Dockerfile`. The build context is the repository root, because the programs are one pnpm workspace and an image needs the shared packages. `pnpm dev` stays the local path. These images are the runnable form of each program.
+2. **What each image runs.** The website image builds Nuxt and starts `.output/server/index.mjs` on port 3000, listening on every interface so a published port reaches it. The two APIs run their `start` script, `tsx` on `src/dev.ts`, on ports 3001 and 3002. That is the process that listens. The Vercel entry stays the default export in `src/index.ts` and is not the container command. Node in the image is 22.22.3, inside the range Nuxt 4.7 accepts.
+3. **What is left out.** PostgreSQL is not in these images, and the API still has no database connection. `.env` files are excluded. The OpenTripMap key is passed in as `OPENTRIPMAP_API_KEY` when the integration container starts. Compose and CI are not part of this step.
+
+## Compose runs the three programs and an empty database
+
+1. **One command.** `docker-compose.yml` at the repository root builds the three images and starts them with `docker compose up --build`. `pnpm dev` stays the local path. The website is on port 3000, the API on 3001, and the integration API on 3002.
+2. **Who calls whom inside Compose.** The browser still uses `http://localhost:3001`, because the page runs on the host. The API calls the integration API at `http://integration-api:3002`, the Compose service name. `ALLOWED_ORIGIN` stays `http://localhost:3000`. If `apps/integration-api/.env` is present, Compose gives that file to the integration container. The file is still not committed, and the image still does not contain it.
+3. **PostgreSQL is empty.** The Compose service uses the `postgres:16` image, database `tourism`, user `tourism`, password `tourism`, published on port 5432. That password is only for this local database. A volume named `postgres-data` keeps the data between restarts. The API is not given a connection string, and it still does not open the database. The library, the tables, and the host for a production database stay undecided. CI is still not part of this step.
+
+## The website joins typecheck
+
+1. **One command.** `pnpm typecheck` now includes `@tourism/web` with the API, the integration API, and `packages/places`. The website script is `nuxt typecheck`. It generates `.nuxt`, which stays gitignored, and then checks the Vue and TypeScript files with `vue-tsc`.
+2. **TypeScript stays on 5.9.** `apps/web` depends on `typescript` `~5.9.3` and `vue-tsc` `^3.4.1`. Nuxt 4.7 does not support TypeScript 7, which is why the API already pinned 5.9. A position with no latitude is skipped by the map bounds helper, because Nuxt checks indexed access and a missing coordinate is not a number. The map style is typed as a MapLibre style, and the places source is updated as a GeoJSON source. CI is still not part of this step.
+
+## Closest zoom is 0.3 of the way
+
+The closest zoom is 0.3 of the way from the whole-country zoom toward the median region zoom. For a country zoom of 5 and region zooms 6, 7, and 8, the median region zoom is 7, so the closest zoom is 5.6. Zoom-out still stops at the whole country. The share lives in `apps/web/app/map/view-limits.ts`, and the test expects 5.6.
+
+## CI checks install, types, and tests
+
+`.github/workflows/ci.yml` runs on every push and every pull request. The job uses Node.js 22.22.3 and pnpm 12.23.0, then runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, and `pnpm test`. The root `test` script runs Jest for the website, the API, and the integration API. The run needs no OpenTripMap key, no database, and no Docker. It does not deploy. A failed install, typecheck, or test fails the job.

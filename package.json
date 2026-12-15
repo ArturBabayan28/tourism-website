@@ -10,6 +10,7 @@
     "dev:web": "pnpm --filter @tourism/web dev",
     "dev:api": "pnpm --filter @tourism/api dev",
     "dev:integration": "pnpm --filter @tourism/integration-api dev",
-    "typecheck": "pnpm --filter @tourism/api --filter @tourism/integration-api --filter @tourism/places typecheck"
+    "typecheck": "pnpm --filter @tourism/web --filter @tourism/api --filter @tourism/integration-api --filter @tourism/places typecheck",
+    "test": "pnpm --filter @tourism/web --filter @tourism/api --filter @tourism/integration-api test"
   }
 }

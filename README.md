@@ -60,6 +60,21 @@ PORT=3002
 
 Nuxt reads `apps/web/.env`. The main API reads `ALLOWED_ORIGIN`, `PORT`, and `INTEGRATION_API_BASE` from the process environment. The integration API's local process reads `apps/integration-api/.env`, including `OPENTRIPMAP_API_KEY`. Nothing in the repo loads a root `.env`. The places list stays empty until that key is set. Get the key from an OpenTripMap account at https://dev.opentripmap.org and do not commit it.
 
+## Run with Docker
+
+`pnpm dev` stays the local path. Compose starts the same three programs from their images, plus an empty PostgreSQL. The API does not connect to that database yet.
+
+```sh
+docker compose up --build
+```
+
+- Website: http://localhost:3000
+- API: http://localhost:3001/health
+- Integration API: http://localhost:3002/health
+- PostgreSQL: `localhost:5432`, database `tourism`, user `tourism`, password `tourism`
+
+The browser still calls the API at `http://localhost:3001`. Inside Compose, the API calls the integration API at `http://integration-api:3002`. If `apps/integration-api/.env` exists, Compose passes `OPENTRIPMAP_API_KEY` into the integration container. The password above is only for this local database.
+
 ## Deploy target
 
 Vercel, as two projects from this one repository:

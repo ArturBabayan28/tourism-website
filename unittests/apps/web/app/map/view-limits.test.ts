@@ -1,6 +1,7 @@
 import type { Polygon } from "geojson";
 import {
   boundsOfGeometry,
+  boundsOfPositions,
   framePadding,
   viewPitch,
   canPan,
@@ -9,6 +10,16 @@ import {
   padBounds,
   zoomLimits,
 } from "../../../../../apps/web/app/map/view-limits";
+
+describe("boundsOfPositions", () => {
+  it("returns null when the first position has no latitude", () => {
+    const positions = [[44]];
+
+    const bounds = boundsOfPositions(positions);
+
+    expect(bounds).toBeNull();
+  });
+});
 
 describe("boundsOfGeometry", () => {
   it("returns the west, south, east, and north of a polygon", () => {
@@ -35,12 +46,12 @@ describe("boundsOfGeometry", () => {
 });
 
 describe("zoomLimits", () => {
-  it("stops zoom-in halfway from the country toward the median region", () => {
+  it("stops zoom-in at 0.3 of the way from the country toward the median region", () => {
     const regionZooms = [6, 7, 8];
 
     const limits = zoomLimits(5, regionZooms);
 
-    expect(limits).toEqual({ minZoom: 5, maxZoom: 6 });
+    expect(limits).toEqual({ minZoom: 5, maxZoom: 5.6 });
   });
 });
 
