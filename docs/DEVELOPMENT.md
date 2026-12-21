@@ -39,8 +39,7 @@ The repository started with only `# tourism-website` in `README.md`. This log re
 ## The API decides which places are in Armenia
 
 1. **The filter moved.** The check that kept places inside Armenia moved from the website to the main API. It is business logic, and the website draws the list it is given. The regional outlines now live in `packages/armenia-regions`. The map and the API both use that file, so the drawn country and the filter stay the same shapes.
-
-2. **What `GET /places` does.** The website sends the map rectangle. The API intersects it with the regional bounds. When the view misses Armenia, the API returns an empty list and does not call the integration API. Otherwise it asks the integration API for the overlapping rectangle, then drops points outside the outlines. A place in a hole of one region is kept when another region covers it. The integration call is still a rectangle, because that is the shape OpenTripMap accepts. `GET /places/:xid` is unchanged. The main API reads the place list so it can apply this filter. For every other result it still forwards the status and the body.
+2. **What** `GET /places` **does.** The website sends the map rectangle. The API intersects it with the regional bounds. When the view misses Armenia, the API returns an empty list and does not call the integration API. Otherwise it asks the integration API for the overlapping rectangle, then drops points outside the outlines. A place in a hole of one region is kept when another region covers it. The integration call is still a rectangle, because that is the shape OpenTripMap accepts. `GET /places/:xid` is unchanged. The main API reads the place list so it can apply this filter. For every other result it still forwards the status and the body.
 
 ## A Docker image for each program
 
@@ -58,10 +57,6 @@ The repository started with only `# tourism-website` in `README.md`. This log re
 
 1. **One command.** `pnpm typecheck` now includes `@tourism/web` with the API, the integration API, and `packages/places`. The website script is `nuxt typecheck`. It generates `.nuxt`, which stays gitignored, and then checks the Vue and TypeScript files with `vue-tsc`.
 2. **TypeScript stays on 5.9.** `apps/web` depends on `typescript` `~5.9.3` and `vue-tsc` `^3.4.1`. Nuxt 4.7 does not support TypeScript 7, which is why the API already pinned 5.9. A position with no latitude is skipped by the map bounds helper, because Nuxt checks indexed access and a missing coordinate is not a number. The map style is typed as a MapLibre style, and the places source is updated as a GeoJSON source. CI is still not part of this step.
-
-## Closest zoom is 0.3 of the way
-
-The closest zoom is 0.3 of the way from the whole-country zoom toward the median region zoom. For a country zoom of 5 and region zooms 6, 7, and 8, the median region zoom is 7, so the closest zoom is 5.6. Zoom-out still stops at the whole country. The share lives in `apps/web/app/map/view-limits.ts`, and the test expects 5.6.
 
 ## CI checks install, types, and tests
 
