@@ -1,3 +1,5 @@
+![Home page of the Armenia map](docs/images/home.png)
+
 # Armenia tourism website
 
 A catalog of places to visit in Armenia, for visitors who arrive and find too many separate offers. The working title is not the final product name.
